@@ -437,6 +437,10 @@ function reducer(state, action) {
       return action.payload;
     }
 
+    case "RESET_STATE": {
+      return defaultState();
+    }
+
     default:
       return state;
   }

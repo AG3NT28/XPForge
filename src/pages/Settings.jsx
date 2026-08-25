@@ -7,6 +7,8 @@ import {
   RefreshCw,
   LogOut,
   Download,
+  AlertTriangle,
+  RotateCcw,
 } from "lucide-react";
 import TopBar from "../components/layout/TopBar";
 import Modal from "../components/ui/Modal";
@@ -60,6 +62,8 @@ export default function Settings() {
   const [deleteAccountModal, setDeleteAccountModal] = useState(false);
   const [deleteConfirmInput, setDeleteConfirmInput] = useState("");
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [resetConfirmInput, setResetConfirmInput] = useState("");
 
   const performCloudPush = useCallback(async (userId = currentUser?.id) => {
     if (!userId) return;
@@ -135,6 +139,14 @@ export default function Settings() {
         payload: { lastBackupAt: timestamp },
       });
     });
+  };
+
+  // Factory Reset / Purge Realm Helper
+  const handleResetRealm = () => {
+    dispatch({ type: "RESET_STATE" });
+    setResetModalOpen(false);
+    setResetConfirmInput("");
+    navigate("/");
   };
 
   // Notification Request
@@ -539,6 +551,34 @@ export default function Settings() {
             </div>
           )}
         </div>
+
+        {/* Section 4: Realm Purge & Factory Reset */}
+        <div className="ow-quest-card--flat p-4 bg-bone space-y-3">
+          <div className="flex items-center justify-between border-b border-border-tan pb-2">
+            <span className="font-hud text-sm font-bold text-sunset uppercase tracking-wider flex items-center gap-2">
+              <RotateCcw size={16} className="text-sunset" />
+              <span>REALM RESET & PURGE</span>
+            </span>
+            <span className="px-1.5 py-0.2 border text-[10px] uppercase font-bold bg-sunset/15 text-sunset border-sunset">
+              DANGER
+            </span>
+          </div>
+
+          <p className="font-body text-xs text-ink-soft">
+            Permanently wipe all local quests, hydration records, combat routines, concentration history, transactions, and XP progress back to Level 1.
+          </p>
+
+          <PixelButton
+            onClick={() => {
+              setResetConfirmInput("");
+              setResetModalOpen(true);
+            }}
+            variant="sunset"
+            hudChar="⚠️"
+            label="RESET ALL REALM DATA"
+            className="w-full"
+          />
+        </div>
       </div>
 
       {/* Cloud Conflict Resolution Modal (Part 4) */}
@@ -674,6 +714,65 @@ export default function Settings() {
               className="flex-1 py-2 bg-sunset text-bone border-2 border-ink font-hud text-xs uppercase font-bold shadow-retro-sm"
             >
               OVERWRITE & SYNC
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Realm Reset Confirmation Warning Modal */}
+      <Modal
+        open={resetModalOpen}
+        onClose={() => setResetModalOpen(false)}
+        title="⚠️ REALM PURGE WARNING"
+      >
+        <div className="space-y-3 font-body text-xs text-ink">
+          <div className="p-3 bg-sunset/15 border-2 border-sunset text-sunset space-y-1">
+            <p className="font-hud text-sm font-bold uppercase flex items-center gap-1.5">
+              <AlertTriangle size={16} />
+              <span>CRITICAL: IRREVERSIBLE ACTION</span>
+            </p>
+            <p>
+              This will permanently erase all local realm data, tasks, habits, hydration records, combat routines, and level progress on this device. This action cannot be undone!
+            </p>
+          </div>
+
+          <p className="text-ink-soft">
+            Need to preserve your current chronicle? Download an archive backup scroll first before purging.
+          </p>
+
+          <button
+            onClick={handleExport}
+            className="w-full py-2 bg-ink text-bone font-hud text-xs uppercase font-bold border-2 border-ink shadow-retro-sm flex items-center justify-center gap-1.5 hover:bg-ink-soft"
+          >
+            <Download size={13} />
+            <span>EXPORT BACKUP SCROLL FIRST</span>
+          </button>
+
+          <div>
+            <label className="font-hud text-xs text-ink-muted uppercase block mb-1">
+              TYPE <span className="font-bold text-sunset">"RESET"</span> TO CONFIRM PURGE:
+            </label>
+            <input
+              value={resetConfirmInput}
+              onChange={(e) => setResetConfirmInput(e.target.value)}
+              placeholder="RESET"
+              className="w-full bg-parchment-light border-2 border-ink px-3 py-2 text-sm font-mono tracking-widest text-center text-ink outline-none"
+            />
+          </div>
+
+          <div className="flex gap-2 pt-2">
+            <button
+              onClick={() => setResetModalOpen(false)}
+              className="flex-1 py-2 bg-bone border-2 border-ink font-hud text-xs uppercase font-bold shadow-retro-sm hover:bg-parchment-dark"
+            >
+              CANCEL
+            </button>
+            <button
+              onClick={handleResetRealm}
+              disabled={resetConfirmInput.trim().toUpperCase() !== "RESET"}
+              className="flex-1 py-2 bg-sunset text-bone border-2 border-ink font-hud text-xs uppercase font-bold shadow-retro-sm disabled:opacity-40"
+            >
+              CONFIRM PURGE
             </button>
           </div>
         </div>
