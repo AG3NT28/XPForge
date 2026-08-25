@@ -1,0 +1,496 @@
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bone: #FFFAEF;
+  --color-ink: #161310;
+  --color-ink-soft: #3A332A;
+  --color-border-tan: #D9CDB3;
+  --color-sky-cobalt: #2E5DD6;
+  --color-sky-cobalt-pressed: #1F47B0;
+  --color-pine-moss: #2F6E4F;
+  --color-sunset-vermillion: #E2522E;
+  --font-hud: "VT323", ui-monospace, monospace;
+  --font-display: "Pixelify Sans", ui-monospace, monospace;
+  --font-body: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+/* Custom 16-Bit Sword Cursor */
+html, body, #root, * {
+  cursor: url("/images/Sword.png") 0 0, url("/Sword.png") 0 0, auto;
+}
+
+button, a, input[type="button"], input[type="submit"], [role="button"], .cursor-pointer, select, label[for] {
+  cursor: url("/images/Sword.png") 0 0, url("/Sword.png") 0 0, pointer;
+}
+
+input[type="text"], input[type="number"], textarea {
+  cursor: text;
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+body {
+  background-color: #F5EFE0;
+  background-image: 
+    radial-gradient(#D8CCB0 1.2px, transparent 1.2px),
+    radial-gradient(#D8CCB0 1.2px, #F5EFE0 1.2px);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+  color: #161310;
+  font-family: var(--font-body);
+  image-rendering: pixelated;
+  overscroll-behavior-y: none;
+}
+
+::selection {
+  background-color: #161310;
+  color: #FFFAEF;
+}
+
+/* 16-Bit Pixel Loading Bar */
+@keyframes pixelStripe {
+  0% { background-position: 0 0; }
+  100% { background-position: 24px 0; }
+}
+
+.pixel-loading-stripes {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.25),
+    rgba(255, 255, 255, 0.25) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+  background-size: 24px 24px;
+  animation: pixelStripe 0.8s linear infinite;
+}
+
+/* 16-Bit Pixel-Art Quest Card System */
+.ow-quest-card {
+  background-color: var(--color-bone);
+  color: var(--color-ink);
+  border: 2px solid var(--color-ink);
+  border-radius: 0;
+  box-shadow: 6px 6px 0 0 var(--color-ink);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ow-quest-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 0 var(--color-ink);
+}
+
+.ow-quest-card--flat {
+  background-color: var(--color-bone);
+  color: var(--color-ink);
+  border: 2px solid var(--color-ink);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+
+.ow-quest-card__art {
+  position: relative;
+  height: 130px;
+  border-bottom: 2px solid var(--color-ink);
+  overflow: hidden;
+  image-rendering: pixelated;
+  background-color: var(--color-sky-cobalt);
+}
+
+.ow-quest-card__sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--color-sky-cobalt) 0%,
+    var(--color-sky-cobalt) 64%,
+    var(--color-sky-cobalt-pressed) 64%,
+    var(--color-sky-cobalt-pressed) 100%
+  );
+}
+
+.ow-quest-card__sun {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  width: 24px;
+  height: 24px;
+  background-color: var(--color-bone);
+  border: 2px solid var(--color-ink);
+  box-shadow:
+    -5px 0 0 var(--color-bone),
+    5px 0 0 var(--color-bone),
+    0 -5px 0 var(--color-bone),
+    0 5px 0 var(--color-bone);
+}
+
+.ow-quest-card__cloud {
+  position: absolute;
+  background-color: var(--color-bone);
+  border: 2px solid var(--color-ink);
+  height: 8px;
+}
+
+.ow-quest-card__cloud--a {
+  top: 28px;
+  left: 20px;
+  width: 32px;
+}
+
+.ow-quest-card__cloud--b {
+  top: 48px;
+  left: 70px;
+  width: 20px;
+}
+
+.ow-quest-card__mountain {
+  position: absolute;
+  bottom: 28px;
+  left: -10px;
+  right: -10px;
+  height: 56px;
+  background-color: var(--color-pine-moss);
+  clip-path: polygon(
+    0 100%,
+    10% 70%,
+    18% 84%,
+    28% 36%,
+    38% 70%,
+    48% 24%,
+    58% 60%,
+    68% 42%,
+    78% 68%,
+    88% 36%,
+    100% 60%,
+    100% 100%
+  );
+  border-top: 2px solid var(--color-ink);
+}
+
+.ow-quest-card__ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  background-color: var(--color-sunset-vermillion);
+  border-top: 2px solid var(--color-ink);
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0 8px,
+    rgba(22, 19, 16, 0.22) 8px 12px
+  );
+}
+
+.ow-quest-card__badge {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  font-family: var(--font-hud);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  padding: 3px 7px 2px;
+  background-color: var(--color-ink);
+  color: var(--color-bone);
+  border: 2px solid var(--color-bone);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.ow-retro-btn {
+  background-color: var(--color-bone);
+  color: var(--color-ink);
+  border: 2px solid var(--color-ink);
+  box-shadow: 3px 3px 0 0 var(--color-ink);
+  font-family: var(--font-hud);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 16px;
+  transition: all 0.1s ease;
+}
+
+.ow-retro-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+
+.ow-retro-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 var(--color-ink);
+}
+
+.ow-stamp {
+  font-family: var(--font-hud);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1.5px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Custom scrollbars */
+.scrollbar-thin::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--color-ink);
+  border: 1px solid var(--color-bone);
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: var(--color-border-tan);
+}
+
+/* From Uiverse.io by uiverse-astronaut */ 
+.ow-quest-check {
+  display: block;
+  width: 100%;
+  background-color: var(--color-bone, #fffaef);
+  border: 2px solid var(--color-ink, #161310);
+  box-shadow: 6px 6px 0 0 var(--color-ink, #161310);
+  padding: 18px;
+  margin: 0;
+  font-family: var(--font-body, "Inter", ui-sans-serif, sans-serif);
+  color: var(--color-ink, #161310);
+}
+
+.ow-quest-check__legend {
+  display: inline-block;
+  font-family: var(--font-hud, "VT323", ui-monospace, monospace);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-bone, #fffaef);
+  background-color: var(--color-ink, #161310);
+  padding: 4px 10px 3px;
+  border: 2px solid var(--color-ink, #161310);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.ow-quest-check__row {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 2px dotted var(--color-border-tan, #d9cdb3);
+}
+
+.ow-quest-check__row:last-of-type {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.ow-quest-check__row input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  background-color: var(--color-bone, #fffaef);
+  border: 2px solid var(--color-ink, #161310);
+  border-radius: 0;
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  margin: 0;
+  box-shadow: 2px 2px 0 0 var(--color-ink, #161310);
+  transition: background-color 100ms ease;
+}
+
+.ow-quest-check__row input[type="checkbox"]:checked {
+  background-color: var(--color-sky-cobalt, #2e5dd6);
+}
+
+.ow-quest-check__row input[type="checkbox"]:checked::before,
+.ow-quest-check__row input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  background-color: var(--color-bone, #fffaef);
+}
+
+.ow-quest-check__row input[type="checkbox"]:checked::before {
+  width: 4px;
+  height: 8px;
+  left: 4px;
+  bottom: 4px;
+}
+
+.ow-quest-check__row input[type="checkbox"]:checked::after {
+  width: 10px;
+  height: 4px;
+  left: 4px;
+  bottom: 4px;
+}
+
+.ow-quest-check__row input[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--color-sky-cobalt, #2e5dd6);
+  outline-offset: 2px;
+}
+
+.ow-quest-check__copy {
+  font-family: var(--font-body, "Inter", ui-sans-serif, sans-serif);
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--color-ink, #161310);
+}
+
+.ow-quest-check__row input[type="checkbox"]:checked ~ .ow-quest-check__copy {
+  color: var(--color-ink-soft, #3a332a);
+  text-decoration: line-through;
+  text-decoration-color: var(--color-pine-moss, #2f6e4f);
+  text-decoration-thickness: 2px;
+}
+
+.ow-quest-check__xp {
+  font-family: var(--font-hud, "VT323", ui-monospace, monospace);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  color: var(--color-pine-moss, #2f6e4f);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.ow-quest-check__row input[type="checkbox"]:checked ~ .ow-quest-check__xp {
+  color: var(--color-ink-soft, #3a332a);
+  text-decoration: line-through;
+}
+
+/* From Uiverse.io by uiverse-astronaut */ 
+.ow-press-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 20px 12px 14px;
+  font-family: var(--font-display, "Pixelify Sans", ui-monospace, monospace);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--color-bone, #fffaef);
+  background-color: var(--color-sky-cobalt, #2e5dd6);
+  border: 2px solid var(--color-ink, #161310);
+  border-radius: 0;
+  cursor: pointer;
+  box-shadow: 5px 5px 0 0 var(--color-ink, #161310);
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    background-color 140ms ease;
+  user-select: none;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.ow-press-btn:hover {
+  background-color: var(--color-sky-cobalt-pressed, #1f47b0);
+}
+
+.ow-press-btn:active,
+.ow-press-btn[data-pressed="true"] {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0 0 var(--color-ink, #161310);
+}
+
+.ow-press-btn:focus-visible {
+  outline: none;
+  box-shadow:
+    5px 5px 0 0 var(--color-ink, #161310),
+    0 0 0 2px var(--color-bone, #fffaef),
+    0 0 0 5px var(--color-sunset-vermillion, #e2522e);
+}
+
+.ow-press-btn--pine {
+  background-color: var(--color-pine-moss, #2f6e4f);
+}
+.ow-press-btn--pine:hover {
+  background-color: #1d4a34;
+}
+
+.ow-press-btn--sunset {
+  background-color: var(--color-sunset-vermillion, #e2522e);
+}
+.ow-press-btn--sunset:hover {
+  background-color: #b83818;
+}
+
+.ow-press-btn--cyan {
+  background-color: #199fb1;
+}
+.ow-press-btn--cyan:hover {
+  background-color: #127988;
+}
+
+.ow-press-btn--gold {
+  background-color: #e5a93c;
+  color: #161310;
+}
+.ow-press-btn--gold:hover {
+  background-color: #c98e26;
+}
+
+.ow-press-btn__hud {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-family: var(--font-hud, "VT323", ui-monospace, monospace);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--color-ink, #161310);
+  background-color: var(--color-bone, #fffaef);
+  border: 2px solid var(--color-ink, #161310);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.ow-press-btn__label {
+  display: inline-block;
+  text-transform: uppercase;
+}
+
+.ow-press-btn__caret {
+  font-family: var(--font-hud, "VT323", ui-monospace, monospace);
+  font-size: 20px;
+  line-height: 1;
+  margin-left: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ow-press-btn:active,
+  .ow-press-btn[data-pressed="true"] {
+    transform: translate(2px, 2px);
+  }
+}
