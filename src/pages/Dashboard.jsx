@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import TopBar from "../components/layout/TopBar";
 import QuestCard from "../components/pixel/QuestCard";
@@ -14,7 +14,6 @@ import {
   Flame,
   ChevronRight,
   Scroll,
-  Check,
   Settings as SettingsIcon,
 } from "lucide-react";
 import BackupReminderBanner from "../components/layout/BackupReminderBanner";
@@ -23,24 +22,17 @@ export default function Dashboard() {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const { level, xpIntoLevel, xpForNext } = useLevel();
-  const [levelUpModal, setLevelUpModal] = useState(null);
+  const [acknowledgedLevel, setAcknowledgedLevel] = useState(null);
 
-  // Trigger level up popup in HQ whenever the user reaches a new level
-  useEffect(() => {
-    const lastSeen = state.settings?.lastSeenLevel || 1;
-    if (level > lastSeen) {
-      setLevelUpModal(level);
-    }
-  }, [level, state.settings?.lastSeenLevel]);
+  const lastSeenLevel = state.settings?.lastSeenLevel || 1;
+  const showLevelUp = level > lastSeenLevel && acknowledgedLevel !== level;
 
   const handleAcknowledgeLevelUp = () => {
-    if (levelUpModal) {
-      dispatch({
-        type: "EDIT_SETTINGS",
-        payload: { lastSeenLevel: levelUpModal },
-      });
-      setLevelUpModal(null);
-    }
+    setAcknowledgedLevel(level);
+    dispatch({
+      type: "EDIT_SETTINGS",
+      payload: { lastSeenLevel: level },
+    });
   };
 
   // Tasks calculations
@@ -342,13 +334,13 @@ export default function Dashboard() {
       {/* HQ Level Up Ascension Pop-Up */}
       <VictoryCelebrationModal
         celebration={
-          levelUpModal
+          showLevelUp
             ? {
                 type: "levelup",
                 title: "GUILDMASTER ASCENSION!",
-                subtitle: `Attained Rank Level ${levelUpModal}`,
+                subtitle: `Attained Rank Level ${level}`,
                 xp: xpIntoLevel,
-                message: `Congratulations Adventurer! You have reached Level ${levelUpModal}. Your discipline, stamina, and renown have grown across the entire realm.`,
+                message: `Congratulations Adventurer! You have reached Level ${level}. Your discipline, stamina, and renown have grown across the entire realm.`,
               }
             : null
         }

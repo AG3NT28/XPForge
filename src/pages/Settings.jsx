@@ -1,24 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Shield,
   Bell,
   Cloud,
-  CloudCheck,
   RefreshCw,
   LogOut,
-  Trash2,
-  AlertTriangle,
-  Calendar,
-  CheckCircle,
-  Key,
+  Download,
 } from "lucide-react";
 import TopBar from "../components/layout/TopBar";
 import Modal from "../components/ui/Modal";
 import PixelButton from "../components/pixel/PixelButton";
 import { useAppState, useAppDispatch } from "../context/AppContext";
 import {
-  isNotificationSupported,
   getNotificationPermission,
   requestNotificationPermission,
 } from "../lib/notifications";
@@ -34,6 +28,9 @@ import {
   deleteUserAccount,
   summarizeState,
 } from "../lib/supabase";
+import {
+  exportStateAsJSON,
+} from "../lib/storage";
 
 export default function Settings() {
   const state = useAppState();
@@ -63,6 +60,23 @@ export default function Settings() {
   const [deleteAccountModal, setDeleteAccountModal] = useState(false);
   const [deleteConfirmInput, setDeleteConfirmInput] = useState("");
   const [deleteLoading, setDeleteLoading] = useState(false);
+
+  const performCloudPush = useCallback(async (userId = currentUser?.id) => {
+    if (!userId) return;
+    setSyncLoading(true);
+    const timestamp = await pushRemoteState(userId, state);
+    setSyncLoading(false);
+    if (timestamp) {
+      dispatch({
+        type: "EDIT_SETTINGS",
+        payload: {
+          lastSyncedAt: timestamp,
+          lastBackupAt: timestamp,
+          syncedUserId: userId,
+        },
+      });
+    }
+  }, [currentUser?.id, dispatch, state]);
 
   useEffect(() => {
     if (isCloudEnabled) {
@@ -100,7 +114,7 @@ export default function Settings() {
     };
     window.addEventListener("online", handleOnline);
     return () => window.removeEventListener("online", handleOnline);
-  }, [currentUser, state]);
+  }, [currentUser, performCloudPush]);
 
   // Profile Save
   const handleSaveProfile = (e) => {
@@ -111,6 +125,16 @@ export default function Settings() {
     });
     setProfileSaved(true);
     setTimeout(() => setProfileSaved(false), 2000);
+  };
+
+  // Export / Backup Helper
+  const handleExport = () => {
+    exportStateAsJSON(state, (timestamp) => {
+      dispatch({
+        type: "EDIT_SETTINGS",
+        payload: { lastBackupAt: timestamp },
+      });
+    });
   };
 
   // Notification Request
@@ -220,23 +244,6 @@ export default function Settings() {
     setSyncLoading(false);
   };
 
-  const performCloudPush = async (userId = currentUser?.id) => {
-    if (!userId) return;
-    setSyncLoading(true);
-    const timestamp = await pushRemoteState(userId, state);
-    setSyncLoading(false);
-    if (timestamp) {
-      dispatch({
-        type: "EDIT_SETTINGS",
-        payload: {
-          lastSyncedAt: timestamp,
-          lastBackupAt: timestamp,
-          syncedUserId: userId,
-        },
-      });
-    }
-  };
-
   const resolveConflict = async (choice) => {
     if (!conflictModal) return;
     const { userId, remoteState, remoteUpdatedAt } = conflictModal;
@@ -297,16 +304,6 @@ export default function Settings() {
       alert(`Account deletion failed: ${res.error}`);
     }
   };
-
-  const lastBackupStr = state.settings?.lastBackupAt
-    ? new Date(state.settings.lastBackupAt).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : "NEVER";
 
   const lastSyncStr = state.settings?.lastSyncedAt
     ? new Date(state.settings.lastSyncedAt).toLocaleDateString("en-IN", {

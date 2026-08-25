@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useAppState } from "../context/AppContext";
-import { ChevronLeft, ChevronRight, Scroll, Sparkles, Trophy, Flame, Droplet, Dumbbell, Coins, CheckSquare } from "lucide-react";
+import { ChevronLeft, ChevronRight, Flame, Droplet, Dumbbell, Coins, CheckSquare } from "lucide-react";
 import { addWeeks, subWeeks, addMonths, subMonths } from "date-fns";
 import TopBar from "../components/layout/TopBar";
 import QuestCard from "../components/pixel/QuestCard";

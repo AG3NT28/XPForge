@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ShieldAlert, Download, X, Settings } from "lucide-react";
+import { ShieldAlert, Download, X } from "lucide-react";
 import { useAppState, useAppDispatch } from "../../context/AppContext";
 import {
   exportStateAsJSON,
   BACKUP_REMINDER_DAYS,
   BACKUP_REMINDER_SNOOZE_DAYS,
 } from "../../lib/storage";
-import { isSupabaseConfigured, getCurrentUser } from "../../lib/supabase";
 
 export default function BackupReminderBanner() {
   const state = useAppState();
@@ -33,7 +32,6 @@ export default function BackupReminderBanner() {
   }
 
   // Check 14-day threshold
-  const thresholdMs = BACKUP_REMINDER_DAYS * 24 * 60 * 60 * 1000;
   const daysSinceBackup = lastBackupAt
     ? (now - new Date(lastBackupAt).getTime()) / (24 * 60 * 60 * 1000)
     : 999;

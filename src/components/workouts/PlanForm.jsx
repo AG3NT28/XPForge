@@ -3,7 +3,7 @@ import { Plus, X, Calendar } from "lucide-react";
 import { useAppDispatch } from "../../context/AppContext";
 import PixelButton from "../pixel/PixelButton";
 
-export const DAYS_OF_WEEK = [
+const DAYS_OF_WEEK = [
   { full: "Monday", short: "MON" },
   { full: "Tuesday", short: "TUE" },
   { full: "Wednesday", short: "WED" },

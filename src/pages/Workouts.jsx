@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useCallback } from "react";
+import { useMemo, useState, useCallback } from "react";
 import TopBar from "../components/layout/TopBar";
 import QuestCard from "../components/pixel/QuestCard";
 import PixelButton from "../components/pixel/PixelButton";
@@ -25,18 +25,6 @@ export default function Workouts() {
   const activeSession = state.workouts?.activeSession;
   const streak = state.streaks?.workout || { current: 0, best: 0 };
   const prs = useMemo(() => personalRecords(history || []), [history]);
-
-  const [sessionActive, setSessionActive] = useState(() => !!activeSession);
-
-  // Resume active session on reload if present
-  useEffect(() => {
-    if (activeSession && !sessionActive) {
-      setSessionActive(true);
-      if (activeSession.planName) {
-        setActivePlan({ id: activeSession.planId, name: activeSession.planName });
-      }
-    }
-  }, [activeSession, sessionActive]);
 
   const startSession = (plan) => {
     const todayDay = getTodayDayName();
@@ -68,7 +56,6 @@ export default function Workouts() {
     };
     dispatch({ type: "START_WORKOUT_SESSION", payload: { session } });
     setActivePlan(effectivePlan || null);
-    setSessionActive(true);
   };
 
   const updateSession = useCallback(
@@ -80,18 +67,16 @@ export default function Workouts() {
 
   const cancelSession = () => {
     dispatch({ type: "CANCEL_WORKOUT_SESSION" });
-    setSessionActive(false);
     setActivePlan(null);
   };
 
   const finishSession = (session) => {
     dispatch({ type: "FINISH_WORKOUT", payload: { session } });
-    setSessionActive(false);
     setActivePlan(null);
     setTab("CHRONICLE");
   };
 
-  if (sessionActive || activeSession) {
+  if (activeSession) {
     return (
       <div className="pb-44 min-h-screen bg-[#F5EFE0]">
         <TopBar title={activeSession?.planName || activePlan?.name || "Live Combat Session"} subtitle="Training in progress • Auto-saved" />

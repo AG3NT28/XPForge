@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useMemo } from "react";
-import { Check, Plus, X, Calendar, Sparkles, ChevronDown, ChevronUp, Dumbbell } from "lucide-react";
+import { Check, Plus, X, Calendar, ChevronDown, ChevronUp } from "lucide-react";
 import { formatDuration, getTodayDayName, DAYS_OF_WEEK } from "../../lib/workouts";
 import { useAppState } from "../../context/AppContext";
 import PixelButton from "../pixel/PixelButton";
@@ -21,7 +21,7 @@ function exercisesFromPlan(plan) {
 
 export default function SessionView({ plan, initialSession, onUpdateSession, onFinish, onCancel }) {
   const state = useAppState();
-  const allPlans = state.workouts?.plans || [];
+  const allPlans = state.workouts?.plans;
   const todayDayName = getTodayDayName();
 
   const [currentPlan, setCurrentPlan] = useState(() => {
@@ -55,15 +55,16 @@ export default function SessionView({ plan, initialSession, onUpdateSession, onF
 
   // Filter routines by selected day
   const filteredPlans = useMemo(() => {
+    const plans = allPlans || [];
     if (selectedDayFilter === "TODAY") {
-      return allPlans.filter(
+      return plans.filter(
         (p) => (p.days || []).includes(todayDayName) || p.day === todayDayName
       );
     }
     if (selectedDayFilter === "ALL") {
-      return allPlans;
+      return plans;
     }
-    return allPlans.filter(
+    return plans.filter(
       (p) => (p.days || []).includes(selectedDayFilter) || p.day === selectedDayFilter
     );
   }, [allPlans, selectedDayFilter, todayDayName]);

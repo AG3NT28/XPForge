@@ -170,9 +170,6 @@ function reducer(state, action) {
       return { ...state, tasks };
     }
 
-    case "IMPORT_STATE":
-      return action.payload;
-
     // ---- Water ----
     case "ADD_WATER_ENTRY": {
       const next = structuredClone(state);
@@ -451,7 +448,9 @@ export function AppProvider({ children }) {
   const latestStateRef = useRef(state);
   const saveTimerRef = useRef(null);
 
-  latestStateRef.current = state;
+  useEffect(() => {
+    latestStateRef.current = state;
+  }, [state]);
 
   // 1. Asynchronously load state from IndexedDB on mount
   useEffect(() => {

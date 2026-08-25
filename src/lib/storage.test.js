@@ -2,7 +2,6 @@ import { describe, it } from "node:test";
 import assert from "node:assert";
 import {
   defaultState,
-  migrate,
   validateState,
   validateImportedJSON,
   CURRENT_SCHEMA_VERSION,

@@ -4,7 +4,7 @@ import TaskItem from "../components/tasks/TaskItem";
 import Modal from "../components/ui/Modal";
 import TaskForm from "../components/tasks/TaskForm";
 import { useAppState, useAppDispatch } from "../context/AppContext";
-import { isThisMonth, isThisWeek, isThisYear, isToday } from "../lib/dateUtils";
+import { isThisMonth, isThisWeek, isThisYear, isToday, todayISO } from "../lib/dateUtils";
 import { Scroll, Plus } from "lucide-react";
 
 const SCOPES = ["Today", "Week", "Month", "Year", "All"];
