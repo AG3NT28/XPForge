@@ -240,7 +240,6 @@ export function summarizeState(state) {
   return {
     tasksCount: (state.tasks || []).length,
     xpTotal: state.xp?.total || 0,
-    goalsCount: (state.goals || []).length,
     transactionsCount: (state.finances?.transactions || []).length,
     waterTotalMl: (state.water?.log || []).reduce((acc, l) => acc + (Number(l.amountMl) || 0), 0),
   };

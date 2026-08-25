@@ -14,7 +14,6 @@ export const WATER_GOAL_XP = 15;
 export const WORKOUT_COMPLETE_XP = 30;
 export const FINANCE_LOG_XP = 5;
 export const FOCUS_SESSION_XP = (minutes) => Math.max(10, Math.round((Number(minutes) || 0) * 1.2));
-export const GOAL_COMPLETE_XP = 50;
 
 // Level progression: XP needed to go from level n -> n+1 grows by 50 each level.
 // Matches spec examples: L1->L2 = 100, L2->L3 = 150 (cum 250), L3->L4 = 200 (cum 450)

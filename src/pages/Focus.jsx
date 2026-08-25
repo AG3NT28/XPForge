@@ -17,6 +17,11 @@ import PixelButton from "../components/pixel/PixelButton";
 import Modal from "../components/ui/Modal";
 import { useAppState, useAppDispatch } from "../context/AppContext";
 import { playVictoryChime, playBlip, campfireAmbience } from "../lib/audio";
+import {
+  showFocusModeNotification,
+  clearFocusModeNotification,
+  sendLocalNotification,
+} from "../lib/notifications";
 import { todayISO } from "../lib/dateUtils";
 import { format, parseISO } from "date-fns";
 
@@ -74,9 +79,21 @@ export default function Focus() {
 
   const handleSessionComplete = useCallback(() => {
     setIsActive(false);
+    clearFocusModeNotification();
     playVictoryChime();
 
     const task = activeTasks.find((t) => t.id === selectedTaskId);
+
+    // Send high-priority notification to phone
+    sendLocalNotification(
+      mode === "focus" ? "🏆 Focus Ritual Mastered!" : "☕ Rest Sanctuary Concluded!",
+      {
+        body: task?.title
+          ? `Completed ${selectedMinutes}m focus on "${task.title}". Return to claim glory!`
+          : `Your ${selectedMinutes}m concentration ritual is complete.`,
+        tag: "focus-complete",
+      }
+    );
 
     dispatch({
       type: "COMPLETE_FOCUS_SESSION",
@@ -101,6 +118,22 @@ export default function Focus() {
     selectedTaskId,
     totalSeconds,
   ]);
+
+  // Sync with Phone Notification Panel during active Focus Mode
+  const tenSecondStep = Math.floor(secondsRemaining / 10);
+  useEffect(() => {
+    if (isActive) {
+      const task = activeTasks.find((t) => t.id === selectedTaskId);
+      showFocusModeNotification({
+        durationMin: selectedMinutes,
+        taskTitle: task?.title || "",
+        mode,
+        secondsRemaining,
+      });
+    } else {
+      clearFocusModeNotification();
+    }
+  }, [isActive, mode, selectedMinutes, selectedTaskId, activeTasks, tenSecondStep, secondsRemaining]);
 
   // Timer interval countdown
   useEffect(() => {
@@ -154,6 +187,7 @@ export default function Focus() {
   const handleReset = () => {
     playBlip();
     setIsActive(false);
+    clearFocusModeNotification();
     setSecondsRemaining(totalSeconds);
     sessionStartTime.current = null;
   };
@@ -181,7 +215,7 @@ export default function Focus() {
       <TopBar
         title="Focus Sanctuary"
         subtitle="Deep Work & Concentration Chamber"
-        action={
+        right={
           <button
             onClick={() => setTargetModalOpen(true)}
             className="p-1.5 border-2 border-ink bg-bone hover:bg-parchment-dark shadow-retro-sm text-ink"
@@ -505,6 +539,7 @@ export default function Focus() {
             </label>
             <input
               type="number"
+              inputMode="numeric"
               min="10"
               step="5"
               required

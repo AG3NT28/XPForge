@@ -54,3 +54,26 @@ export function formatDuration(seconds) {
   const s = sec % 60;
   return `${m}:${String(s).padStart(2, "0")}`;
 }
+
+export const DAYS_OF_WEEK = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
+export function getTodayDayName() {
+  return new Date().toLocaleDateString("en-US", { weekday: "long" });
+}
+
+export function getPlansForDay(plans = [], dayName) {
+  const targetDay = dayName || getTodayDayName();
+  return plans.filter(
+    (p) =>
+      (Array.isArray(p.days) && p.days.includes(targetDay)) ||
+      p.day === targetDay
+  );
+}

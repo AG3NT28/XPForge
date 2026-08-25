@@ -8,7 +8,7 @@ import SessionView from "../components/workouts/SessionView";
 import HistoryItem from "../components/workouts/HistoryItem";
 import Modal from "../components/ui/Modal";
 import { useAppState, useAppDispatch } from "../context/AppContext";
-import { workoutsThisWeek, totalVolumeAllTime, personalRecords } from "../lib/workouts";
+import { workoutsThisWeek, totalVolumeAllTime, personalRecords, getTodayDayName } from "../lib/workouts";
 import { Sword, Plus, Award } from "lucide-react";
 
 const TABS = ["ROUTINES", "CHRONICLE"];
@@ -39,13 +39,21 @@ export default function Workouts() {
   }, [activeSession, sessionActive]);
 
   const startSession = (plan) => {
+    const todayDay = getTodayDayName();
+    const effectivePlan =
+      plan ||
+      (state.workouts?.plans || []).find(
+        (p) => (p.days || []).includes(todayDay) || p.day === todayDay
+      ) ||
+      null;
+
     const session = {
       id: crypto.randomUUID(),
-      planId: plan?.id || null,
-      planName: plan?.name || "Live Combat Session",
+      planId: effectivePlan?.id || null,
+      planName: effectivePlan?.name || "Live Combat Session",
       startedAt: new Date().toISOString(),
-      exercises: plan?.exercises?.length
-        ? plan.exercises.map((ex) => ({
+      exercises: effectivePlan?.exercises?.length
+        ? effectivePlan.exercises.map((ex) => ({
             id: crypto.randomUUID(),
             name: ex.name,
             restSeconds: ex.restSeconds || 90,
@@ -59,7 +67,7 @@ export default function Workouts() {
         : [],
     };
     dispatch({ type: "START_WORKOUT_SESSION", payload: { session } });
-    setActivePlan(plan || null);
+    setActivePlan(effectivePlan || null);
     setSessionActive(true);
   };
 
@@ -132,12 +140,12 @@ export default function Workouts() {
           </div>
         </QuestCard>
 
-        {/* Start Ad-Hoc Workout Hero Button */}
+        {/* Enter Combat Arena Hero Button */}
         <PixelButton
           onClick={() => startSession(null)}
           variant="pine"
           hudChar="⚔"
-          label="ENTER COMBAT ARENA (START AD-HOC)"
+          label="ENTER COMBAT ARENA"
           className="w-full"
         />
 

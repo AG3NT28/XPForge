@@ -42,34 +42,6 @@ export function defaultState() {
       targetMinutes: 60, // daily target in minutes
       history: [], // { id, durationMin, taskId, taskTitle, startedAt, finishedAt, mode }
     },
-    goals: [
-      {
-        id: "goal-1",
-        title: "Forge Citadel Emergency Vault (₹50,000)",
-        category: "wealth",
-        targetDate: "2026-12-31",
-        currentAmount: 25000,
-        targetAmount: 50000,
-        unit: "₹",
-        linkedModule: "finances",
-        notes: "Build a safe 2-month cash reserve for unexpected guild expenses.",
-        completed: false,
-        createdAt: "2026-08-01",
-      },
-      {
-        id: "goal-2",
-        title: "Complete 50 Combat Training Sessions",
-        category: "health",
-        targetDate: "2026-10-31",
-        currentAmount: 14,
-        targetAmount: 50,
-        unit: "sessions",
-        linkedModule: "workouts",
-        notes: "Consistent strength and endurance building in the training grounds.",
-        completed: false,
-        createdAt: "2026-08-01",
-      },
-    ],
     xp: {
       total: 0,
       history: [], // { id, amount, reason, taskId?, date (ISO) }
@@ -114,7 +86,6 @@ export const migrations = {
       },
     };
     next.focus = { ...defaults.focus, ...(next.focus || {}) };
-    next.goals = Array.isArray(next.goals) ? next.goals : defaults.goals;
     next.xp = { ...defaults.xp, ...(next.xp || {}) };
     next.streaks = { ...defaults.streaks, ...(next.streaks || {}) };
     next.settings = { ...defaults.settings, ...(next.settings || {}) };
@@ -159,7 +130,6 @@ export function migrate(state) {
       },
     },
     focus: { ...defaults.focus, ...(current.focus || {}) },
-    goals: Array.isArray(current.goals) ? current.goals : defaults.goals,
     tasks: Array.isArray(current.tasks) ? current.tasks : defaults.tasks,
     xp: { ...defaults.xp, ...(current.xp || {}) },
     streaks: { ...defaults.streaks, ...(current.streaks || {}) },
@@ -197,9 +167,6 @@ export function validateState(data) {
   }
   if (data.focus !== undefined && (typeof data.focus !== "object" || Array.isArray(data.focus))) {
     return { valid: false, error: "The 'focus' field must be an object." };
-  }
-  if (data.goals !== undefined && !Array.isArray(data.goals)) {
-    return { valid: false, error: "The 'goals' field must be an array." };
   }
   if (data.xp !== undefined && (typeof data.xp !== "object" || Array.isArray(data.xp))) {
     return { valid: false, error: "The 'xp' field must be an object." };

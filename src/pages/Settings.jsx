@@ -1,18 +1,14 @@
-import { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Shield,
   Bell,
-  Download,
-  Upload,
   Cloud,
   CloudCheck,
   RefreshCw,
   LogOut,
   Trash2,
   AlertTriangle,
-  Sparkles,
-  ArrowLeft,
   Calendar,
   CheckCircle,
   Key,
@@ -21,11 +17,6 @@ import TopBar from "../components/layout/TopBar";
 import Modal from "../components/ui/Modal";
 import PixelButton from "../components/pixel/PixelButton";
 import { useAppState, useAppDispatch } from "../context/AppContext";
-import {
-  exportStateAsJSON,
-  validateImportedJSON,
-  BACKUP_REMINDER_DAYS,
-} from "../lib/storage";
 import {
   isNotificationSupported,
   getNotificationPermission,
@@ -67,15 +58,11 @@ export default function Settings() {
   const [syncLoading, setSyncLoading] = useState(false);
 
   // Modals
-  const [importError, setImportError] = useState("");
-  const [importPreview, setImportPreview] = useState(null);
   const [conflictModal, setConflictModal] = useState(null); // { localSummary, remoteSummary, remoteState, remoteUpdatedAt }
   const [sharedDeviceModal, setSharedDeviceModal] = useState(null);
   const [deleteAccountModal, setDeleteAccountModal] = useState(false);
   const [deleteConfirmInput, setDeleteConfirmInput] = useState("");
   const [deleteLoading, setDeleteLoading] = useState(false);
-
-  const fileInputRef = useRef(null);
 
   useEffect(() => {
     if (isCloudEnabled) {
@@ -130,42 +117,6 @@ export default function Settings() {
   const handleRequestNotif = async () => {
     const res = await requestNotificationPermission();
     setNotifPerm(res);
-  };
-
-  // Manual Backup Export
-  const handleExport = () => {
-    const ts = exportStateAsJSON(state, (timestamp) => {
-      dispatch({
-        type: "EDIT_SETTINGS",
-        payload: { lastBackupAt: timestamp },
-      });
-    });
-  };
-
-  // Manual Backup Import
-  const handleFileSelect = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      const content = evt.target.result;
-      const validation = validateImportedJSON(content);
-      if (!validation.valid) {
-        setImportError(validation.error);
-      } else {
-        setImportPreview(validation.data);
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = "";
-  };
-
-  const confirmImport = () => {
-    if (importPreview) {
-      dispatch({ type: "IMPORT_STATE", payload: importPreview });
-      setImportPreview(null);
-    }
   };
 
   // Supabase Auth Flows
@@ -371,16 +322,7 @@ export default function Settings() {
     <div className="pb-44 min-h-screen bg-[#F5EFE0]">
       <TopBar
         title="Realm Preferences"
-        subtitle="Identity, Resilience & Cloud Sync"
-        right={
-          <Link
-            to="/"
-            className="ow-retro-btn px-2.5 py-1 text-xs text-ink font-bold flex items-center gap-1"
-          >
-            <ArrowLeft size={14} />
-            <span>HQ</span>
-          </Link>
-        }
+        subtitle="Identity, Courier & Cloud Sync"
       />
 
       <div className="max-w-md mx-auto px-5 space-y-4 mt-4">
@@ -456,53 +398,7 @@ export default function Settings() {
           )}
         </div>
 
-        {/* Section 3: Data Resilience & Manual Backups (Part 3) */}
-        <div className="ow-quest-card--flat p-4 bg-bone space-y-3">
-          <div className="flex items-center justify-between border-b border-border-tan pb-2">
-            <span className="font-hud text-sm font-bold text-ink uppercase tracking-wider flex items-center gap-2">
-              <Download size={16} className="text-pine-moss" />
-              <span>DATA RESILIENCE & BACKUPS</span>
-            </span>
-          </div>
-
-          <div className="p-2.5 bg-parchment-light border border-ink space-y-1">
-            <div className="flex items-center justify-between font-hud text-xs">
-              <span className="text-ink-muted uppercase">LAST ARCHIVE BACKUP:</span>
-              <span className="font-mono font-bold text-ink">{lastBackupStr}</span>
-            </div>
-            <p className="font-body text-[11px] text-ink-soft">
-              IndexedDB local storage protects your data permanently in browser memory. Export scrolls for offline safety.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <button
-              onClick={handleExport}
-              className="py-2 px-2 bg-ink text-bone font-hud text-xs font-bold uppercase border-2 border-ink shadow-retro-sm flex items-center justify-center gap-1.5 hover:bg-ink-soft"
-            >
-              <Download size={13} />
-              <span>EXPORT BACKUP</span>
-            </button>
-
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="py-2 px-2 bg-bone text-ink font-hud text-xs font-bold uppercase border-2 border-ink shadow-retro-sm flex items-center justify-center gap-1.5 hover:bg-parchment-dark"
-            >
-              <Upload size={13} />
-              <span>IMPORT BACKUP</span>
-            </button>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json"
-              onChange={handleFileSelect}
-              className="hidden"
-            />
-          </div>
-        </div>
-
-        {/* Section 4: Supabase Multi-Device Cloud Sync (Part 4) */}
+        {/* Section 3: Supabase Multi-Device Cloud Sync (Part 4) */}
         <div className="ow-quest-card--flat p-4 bg-bone space-y-3">
           <div className="flex items-center justify-between border-b border-border-tan pb-2">
             <span className="font-hud text-sm font-bold text-ink uppercase tracking-wider flex items-center gap-2">
@@ -648,70 +544,6 @@ export default function Settings() {
         </div>
       </div>
 
-      {/* Validation Error Modal */}
-      <Modal
-        open={Boolean(importError)}
-        onClose={() => setImportError("")}
-        title="INVALID ARCHIVE BACKUP"
-      >
-        <div className="space-y-3 font-body text-xs text-ink">
-          <div className="p-3 bg-sunset/10 border-2 border-sunset text-sunset flex items-start gap-2">
-            <AlertTriangle size={18} className="shrink-0 mt-0.5" />
-            <div>
-              <p className="font-hud font-bold text-sm uppercase">RESTORATION REJECTED</p>
-              <p className="mt-1">{importError}</p>
-            </div>
-          </div>
-          <p className="text-ink-soft">
-            The selected JSON file does not conform to the required XPForge schema or comes from an unsupported version.
-          </p>
-          <button
-            onClick={() => setImportError("")}
-            className="w-full py-2 bg-ink text-bone font-hud text-xs uppercase font-bold border-2 border-ink shadow-retro-sm"
-          >
-            DISMISS
-          </button>
-        </div>
-      </Modal>
-
-      {/* Import Preview Confirmation Modal */}
-      <Modal
-        open={Boolean(importPreview)}
-        onClose={() => setImportPreview(null)}
-        title="RESTORE REALM ARCHIVE"
-      >
-        <div className="space-y-3 font-body text-xs text-ink">
-          <p className="text-ink-soft">
-            You are about to restore the following archive. This will replace current local data with the imported backup scroll:
-          </p>
-
-          {importPreview && (
-            <div className="p-3 bg-parchment-light border border-ink font-mono text-xs space-y-1">
-              <div>📜 SCHEMA VERSION: v{importPreview.schemaVersion}</div>
-              <div>⚔️ QUEST BOUNTIES: {importPreview.tasks?.length || 0}</div>
-              <div>🏆 TOTAL XP: {importPreview.xp?.total || 0}</div>
-              <div>🎯 GOALS DEFINED: {importPreview.goals?.length || 0}</div>
-              <div>💰 TRANSACTIONS: {importPreview.finances?.transactions?.length || 0}</div>
-            </div>
-          )}
-
-          <div className="flex gap-2 pt-2">
-            <button
-              onClick={() => setImportPreview(null)}
-              className="flex-1 py-2 bg-bone border-2 border-ink font-hud text-xs uppercase font-bold shadow-retro-sm"
-            >
-              CANCEL
-            </button>
-            <button
-              onClick={confirmImport}
-              className="flex-1 py-2 bg-pine-moss text-bone border-2 border-ink font-hud text-xs uppercase font-bold shadow-retro-sm"
-            >
-              CONFIRM RESTORE
-            </button>
-          </div>
-        </div>
-      </Modal>
-
       {/* Cloud Conflict Resolution Modal (Part 4) */}
       <Modal
         open={Boolean(conflictModal)}
@@ -732,7 +564,7 @@ export default function Settings() {
               <div className="font-mono text-[11px] text-ink-muted">
                 <div>XP: {conflictModal?.localSummary?.xpTotal}</div>
                 <div>Quests: {conflictModal?.localSummary?.tasksCount}</div>
-                <div>Goals: {conflictModal?.localSummary?.goalsCount}</div>
+                <div>Ledger: {conflictModal?.localSummary?.transactionsCount}</div>
               </div>
               <button
                 onClick={() => resolveConflict("keep_local")}
@@ -750,7 +582,7 @@ export default function Settings() {
               <div className="font-mono text-[11px] text-ink-muted">
                 <div>XP: {conflictModal?.remoteSummary?.xpTotal}</div>
                 <div>Quests: {conflictModal?.remoteSummary?.tasksCount}</div>
-                <div>Goals: {conflictModal?.remoteSummary?.goalsCount}</div>
+                <div>Ledger: {conflictModal?.remoteSummary?.transactionsCount}</div>
               </div>
               <button
                 onClick={() => resolveConflict("keep_remote")}

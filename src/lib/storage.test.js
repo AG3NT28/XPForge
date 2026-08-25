@@ -14,7 +14,6 @@ describe("Storage Schema & Migrations", () => {
     assert.strictEqual(state.schemaVersion, CURRENT_SCHEMA_VERSION);
     assert.ok(Array.isArray(state.tasks));
     assert.ok(typeof state.finances === "object");
-    assert.ok(Array.isArray(state.goals));
     assert.ok(typeof state.xp === "object");
   });
 
@@ -42,9 +41,9 @@ describe("Storage Schema & Migrations", () => {
     assert.strictEqual(result.data.tasks.length, 1);
     assert.strictEqual(result.data.tasks[0].title, "Ancient Quest");
     assert.strictEqual(result.data.xp.total, 150);
-    // Verified that missing fields like goals & focus were cleanly filled with defaults
-    assert.ok(Array.isArray(result.data.goals));
+    // Verified that missing fields like focus & workouts were cleanly filled with defaults
     assert.ok(typeof result.data.focus === "object");
+    assert.ok(typeof result.data.workouts === "object");
     assert.ok(typeof result.data.settings === "object");
   });
 

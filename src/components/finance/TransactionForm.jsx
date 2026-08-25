@@ -126,6 +126,7 @@ export default function TransactionForm({ transaction, onDone }) {
           </span>
           <input
             type="number"
+            inputMode="decimal"
             step="0.01"
             min="0.01"
             autoFocus

@@ -103,28 +103,28 @@ export default function Finances() {
       <TopBar
         title="Merchant's Ledger"
         subtitle={
-          <div className="flex items-center gap-1.5 mt-0.5 font-hud">
+          <div className="flex items-center gap-2 mt-0.5 font-hud">
             <button
               onClick={prevMonth}
-              className="p-0.5 hover:bg-parchment-dark border border-ink text-ink leading-none"
+              className="p-1.5 hover:bg-parchment-dark border border-ink text-ink leading-none active:scale-90 transition-transform"
               aria-label="Previous month"
             >
-              <ChevronLeft size={13} />
+              <ChevronLeft size={14} />
             </button>
             <span className="font-hud text-sm font-bold text-ink uppercase">
               {monthDisplay}
             </span>
             <button
               onClick={nextMonth}
-              className="p-0.5 hover:bg-parchment-dark border border-ink text-ink leading-none"
+              className="p-1.5 hover:bg-parchment-dark border border-ink text-ink leading-none active:scale-90 transition-transform"
               aria-label="Next month"
             >
-              <ChevronRight size={13} />
+              <ChevronRight size={14} />
             </button>
             {!isCurrentMonth && (
               <button
                 onClick={resetToCurrentMonth}
-                className="text-xs bg-ink text-bone px-1 py-0.2 border border-ink leading-none ml-1 uppercase"
+                className="text-xs bg-ink text-bone px-1.5 py-0.5 border border-ink leading-none ml-1 uppercase font-bold active:scale-95 transition-transform"
               >
                 CURRENT
               </button>

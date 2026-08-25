@@ -22,21 +22,101 @@ export async function requestNotificationPermission() {
   }
 }
 
-export function sendLocalNotification(title, options = {}) {
-  if (!isNotificationSupported() || Notification.permission !== "granted") {
-    return false;
+export async function sendLocalNotification(title, options = {}) {
+  if (!isNotificationSupported()) return false;
+  if (Notification.permission === "default") {
+    await requestNotificationPermission();
+  }
+  if (Notification.permission !== "granted") return false;
+
+  const finalOptions = {
+    icon: "/images/Logo.png",
+    badge: "/images/Logo.png",
+    ...options,
+  };
+
+  try {
+    if ("serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && reg.showNotification) {
+        return await reg.showNotification(title, finalOptions);
+      }
+    }
+  } catch {
+    // Fallback
   }
 
   try {
-    const notif = new Notification(title, {
-      icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
-      ...options,
-    });
+    const notif = new Notification(title, finalOptions);
     return notif;
   } catch (err) {
     console.error("Failed to send notification:", err);
     return false;
+  }
+}
+
+/**
+ * Show persistent live countdown / active status in phone notification panel
+ */
+export async function showFocusModeNotification({ durationMin, taskTitle, mode, secondsRemaining }) {
+  if (!isNotificationSupported()) return false;
+  if (Notification.permission === "default") {
+    await requestNotificationPermission();
+  }
+  if (Notification.permission !== "granted") return false;
+
+  const title = mode === "focus" ? "🔥 Focus Sanctuary Active" : "☕ Break Sanctuary Active";
+  const m = Math.floor(secondsRemaining / 60);
+  const s = secondsRemaining % 60;
+  const timeStr = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  const body = taskTitle
+    ? `Task: "${taskTitle}" • ${timeStr} left (${durationMin}m session)`
+    : `${timeStr} remaining in your ${durationMin}m concentration ritual.`;
+
+  const options = {
+    body,
+    icon: "/images/Logo.png",
+    badge: "/images/Logo.png",
+    tag: "focus-mode-active",
+    renotify: false,
+    silent: true,
+    requireInteraction: true,
+    data: { url: "/focus" },
+  };
+
+  try {
+    if ("serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && reg.showNotification) {
+        return await reg.showNotification(title, options);
+      }
+    }
+  } catch {
+    // Fallback
+  }
+
+  try {
+    return new Notification(title, options);
+  } catch (err) {
+    console.error("Failed to show focus notification:", err);
+    return false;
+  }
+}
+
+/**
+ * Dismiss active focus mode notification from notification shade
+ */
+export async function clearFocusModeNotification() {
+  try {
+    if ("serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && reg.getNotifications) {
+        const notifs = await reg.getNotifications({ tag: "focus-mode-active" });
+        notifs.forEach((n) => n.close());
+      }
+    }
+  } catch (e) {
+    console.error("Failed to clear focus notification:", e);
   }
 }
 

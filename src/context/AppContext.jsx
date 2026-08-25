@@ -9,7 +9,6 @@ import {
   WORKOUT_COMPLETE_XP,
   FINANCE_LOG_XP,
   FOCUS_SESSION_XP,
-  GOAL_COMPLETE_XP,
   levelFromTotalXp,
 } from "../lib/xp";
 import { markStreakDay } from "../lib/streaks";
@@ -21,8 +20,19 @@ const AppDispatchContext = createContext(null);
 
 function addXp(state, amount, reason, extra = {}) {
   if (amount <= 0) return state;
+  const oldLevel = levelFromTotalXp(state.xp?.total || 0).level;
   state.xp.total += amount;
   state.xp.history.unshift({ id: uuid(), amount, reason, date: new Date().toISOString(), ...extra });
+  const newLevel = levelFromTotalXp(state.xp.total).level;
+  if (newLevel > oldLevel) {
+    state.celebration = {
+      type: "levelup",
+      title: "GUILDMASTER ASCENSION!",
+      subtitle: `Ascended to Guildmaster Level ${newLevel}`,
+      xp: amount,
+      message: `A surge of legendary power sweeps across the realm! You have attained Guildmaster Level ${newLevel}.`,
+    };
+  }
 }
 
 function getNextRecurrenceDate(dueDateISO, recurrence) {
@@ -45,6 +55,14 @@ function getNextRecurrenceDate(dueDateISO, recurrence) {
 
 function reducer(state, action) {
   switch (action.type) {
+    case "CELEBRATE": {
+      return { ...state, celebration: action.payload };
+    }
+
+    case "DISMISS_CELEBRATION": {
+      return { ...state, celebration: null };
+    }
+
     case "ADD_TASK": {
       const task = {
         id: uuid(),
@@ -85,8 +103,18 @@ function reducer(state, action) {
 
       if (!wasCompleted) {
         const amount = TASK_XP[task.priority] ?? TASK_XP.medium;
-        addXp(next, amount, "Task completed", { taskId: task.id });
         next.streaks.dailyTask = markStreakDay(next.streaks.dailyTask, todayISO());
+
+        next.celebration = {
+          type: "quest",
+          title: "QUEST BOUNTY CONQUERED!",
+          subtitle: task.title,
+          xp: amount,
+          streak: next.streaks?.dailyTask?.current,
+          message: "The Guildmaster enters your deed into the Realm Chronicle. Renown and glory await!",
+        };
+
+        addXp(next, amount, "Task completed", { taskId: task.id });
 
         // Auto-generate next recurrence if set
         if (task.recurrence && task.recurrence !== "none") {
@@ -158,8 +186,16 @@ function reducer(state, action) {
       const after = todaysTotal(next.water.log);
 
       if (before < next.water.target && after >= next.water.target) {
-        addXp(next, WATER_GOAL_XP, "Hit water goal");
         next.streaks.waterGoal = markStreakDay(next.streaks.waterGoal, todayISO());
+        next.celebration = {
+          type: "water",
+          title: "THE WELL OF LIFE SATURATED!",
+          subtitle: `${after.toLocaleString("en-IN")} ML Daily Quota Achieved`,
+          xp: WATER_GOAL_XP,
+          streak: next.streaks.waterGoal?.current,
+          message: "Vital waters nourish your body and spirit. Maximum stamina and hydration restored!",
+        };
+        addXp(next, WATER_GOAL_XP, "Hit water goal");
       }
       return next;
     }
@@ -229,8 +265,16 @@ function reducer(state, action) {
       next.workouts.activeSession = null;
 
       const amount = WORKOUT_COMPLETE_XP;
-      addXp(next, amount, "Workout completed", { workoutId: session.id });
       next.streaks.workout = markStreakDay(next.streaks.workout, todayISO());
+      next.celebration = {
+        type: "training",
+        title: "COMBAT TRIAL VICTORIOUS!",
+        subtitle: session.planName || session.customName || "Training Session",
+        xp: amount,
+        streak: next.streaks.workout?.current,
+        message: "Steel sharpens steel! Your fortitude, endurance, and physical prowess have expanded.",
+      };
+      addXp(next, amount, "Workout completed", { workoutId: session.id });
       return next;
     }
 
@@ -333,8 +377,16 @@ function reducer(state, action) {
       // Award Focus XP
       if (session.mode === "focus" && session.durationMin > 0) {
         const xp = FOCUS_SESSION_XP(session.durationMin);
-        addXp(next, xp, `Completed ${session.durationMin}m focus session`, { focusId: session.id });
         next.streaks.focus = markStreakDay(next.streaks.focus, todayISO());
+        next.celebration = {
+          type: "focus",
+          title: "FOCUS RITUAL MASTERED!",
+          subtitle: session.taskTitle ? `${session.durationMin}m on "${session.taskTitle}"` : `${session.durationMin} Minutes of Deep Concentration`,
+          xp: xp,
+          streak: next.streaks.focus?.current,
+          message: "Your mind remained unbroken through the fires of deep concentration. Pure focus achieved!",
+        };
+        addXp(next, xp, `Completed ${session.durationMin}m focus session`, { focusId: session.id });
       }
 
       // Auto-complete associated task if requested
@@ -369,60 +421,6 @@ function reducer(state, action) {
           ...(state.focus || {}),
           history: (state.focus?.history || []).filter((s) => s.id !== action.payload.id),
         },
-      };
-    }
-
-    // ---- Milestones & Goals ----
-    case "ADD_GOAL": {
-      const goal = {
-        id: uuid(),
-        title: action.payload.title,
-        category: action.payload.category || "quests",
-        targetDate: action.payload.targetDate || null,
-        currentAmount: Number(action.payload.currentAmount) || 0,
-        targetAmount: Number(action.payload.targetAmount) || 1,
-        unit: action.payload.unit || "steps",
-        linkedModule: action.payload.linkedModule || "none",
-        notes: action.payload.notes || "",
-        completed: false,
-        createdAt: todayISO(),
-      };
-      return {
-        ...state,
-        goals: [...(state.goals || []), goal],
-      };
-    }
-
-    case "UPDATE_GOAL_PROGRESS": {
-      const next = structuredClone(state);
-      const goal = (next.goals || []).find((g) => g.id === action.payload.id);
-      if (!goal) return state;
-
-      const wasCompleted = goal.completed;
-      goal.currentAmount = Math.max(0, Number(action.payload.currentAmount) || 0);
-
-      if (!wasCompleted && goal.currentAmount >= goal.targetAmount) {
-        goal.completed = true;
-        goal.completedAt = new Date().toISOString();
-        addXp(next, GOAL_COMPLETE_XP, `Milestone Achieved: ${goal.title}`, { goalId: goal.id });
-      } else if (goal.currentAmount < goal.targetAmount) {
-        goal.completed = false;
-        goal.completedAt = null;
-      }
-      return next;
-    }
-
-    case "EDIT_GOAL": {
-      const goals = (state.goals || []).map((g) =>
-        g.id === action.payload.id ? { ...g, ...action.payload.changes } : g
-      );
-      return { ...state, goals };
-    }
-
-    case "DELETE_GOAL": {
-      return {
-        ...state,
-        goals: (state.goals || []).filter((g) => g.id !== action.payload.id),
       };
     }
 

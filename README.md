@@ -21,7 +21,6 @@
 | **The Well of Life** | `/water` | Reservoir capacity tracker in milliliters with 1-tap quick draughts (`+250ml`, `+500ml`), custom input, 7-day stepped hydration chart, and hydration streaks. |
 | **Training Grounds** | `/workouts` | Combat workout planner and live session logger with set-by-set weight/rep tracking, rest timer countdown, auto-saved in-progress session persistence, and PR records. |
 | **Merchant's Ledger** | `/finances` | Treasury manager strictly denominated in Indian Rupees (`₹`), income inflows (`+₹`), expense outflows (`-₹`), monthly budget ceilings, and categorized expense breakdowns. |
-| **Realm Milestones** | `/goals` | Long-term target tracking with numeric milestones, target completion dates, step incrementers, and progress bars. |
 | **Realm Chronicle** | `/review` | Periodic weekly and monthly review summaries auditing total harvested XP, fulfilled bounties, focus minutes, training volume, and financial balance. |
 | **Realm Settings** | `/settings` | Adventurer title preferences, device notifications, manual JSON backup/restore with schema validation, Supabase cloud sync, and account management. |
 
@@ -79,20 +78,66 @@ create policy "Users manage their own state"
 
 ---
 
-## 📱 Mobile Installation (100% Free)
+## ⚡ Deploying to Vercel (100% Free)
 
-XPForge is a Progressive Web App (PWA) that installs as a native standalone app on your mobile device for free ($0):
+XPForge is fully optimized for **Vercel** with zero configuration needed. Client-side routing is pre-configured in [`vercel.json`](vercel.json) to prevent 404 errors on page reloads.
 
-### **Direct Chrome PWA Installation (Recommended)**
-1. Deploy your repository for free to [Vercel](https://vercel.com) or [Netlify](https://netlify.com).
-2. Open your live `https://...` deployment URL in **Google Chrome** on your Android/iOS phone.
-3. Tap **"Install App"** (or tap **⋮ Menu → "Add to Home screen"**).
-4. XPForge will install directly into your phone's app drawer with its retro sword icon, fullscreen mode, offline support, and device notifications.
+### **Method 1: Deploy via Vercel Web Dashboard (Recommended)**
 
-### **Standalone Android `.apk`**
-1. Enter your live deployment URL on [PWABuilder.com](https://www.pwabuilder.com).
-2. Click **Package for Android** → **Download APK**.
-3. Transfer the `.apk` file to your phone and tap to install.
+1. **Push your code to GitHub**:
+   ```bash
+   git add .
+   git commit -m "feat: complete XPForge setup with Supabase and IndexedDB"
+   git push origin main
+   ```
+2. Go to **[vercel.com/new](https://vercel.com/new)** and log in with your GitHub account.
+3. Click **Import** next to your `life-os` (or `xpforge`) repository.
+4. Vercel will automatically configure the build settings:
+   - **Framework Preset**: `Vite`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+5. Expand the **Environment Variables** section and add:
+   - **`VITE_SUPABASE_URL`**: `https://your-project-id.supabase.co`
+   - **`VITE_SUPABASE_ANON_KEY`**: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`
+6. Click **Deploy**. Within 60 seconds, you'll receive your live `https://xpforge-xxx.vercel.app` URL!
+
+---
+
+### **Method 2: Deploy via Vercel CLI**
+
+```bash
+# Deploy directly from your terminal
+npx vercel
+
+# For production deployment with environment variables
+npx vercel --prod
+```
+
+---
+
+## 📱 Mobile Installation (Free PWA from Vercel)
+
+Once your application is live on Vercel:
+
+### **Android (Google Chrome)**
+1. Open your live `https://your-app.vercel.app` link in **Google Chrome**.
+2. A prompt **"Add XPForge to Home screen"** will appear at the bottom (or tap the **⋮ 3 dots menu** in the top right).
+3. Tap **"Install App"**.
+4. The XPForge retro icon will appear on your phone's home screen and app drawer. It opens full-screen without any browser address bars!
+
+### **iOS (Apple Safari)**
+1. Open your live `https://your-app.vercel.app` link in **Safari**.
+2. Tap the **Share button** (square with an upward arrow) at the bottom.
+3. Scroll down and tap **"Add to Home Screen"**.
+4. Tap **Add**.
+
+---
+
+### **Standalone Android `.apk` (Optional)**
+If you want an installer file (`.apk`) to distribute:
+1. Go to **[PWABuilder.com](https://www.pwabuilder.com)**.
+2. Enter your live Vercel URL (`https://your-app.vercel.app`) and click **Start**.
+3. Click **Package for Android** → **Download APK**.
 
 ---
 
@@ -157,7 +202,6 @@ src/
 │   ├── finance.js           # Budget summaries & ₹ currency formatters
 │   ├── water.js             # Hydration calculations & logging
 │   ├── workouts.js          # Exercise routines, rest timer & PR records
-│   ├── goals.js             # Milestone progress calculations
 │   ├── xp.js                # Level formulas & experience awards
 │   ├── streaks.js           # Daily streak tracking engine
 │   ├── audio.js             # Web Audio oscillator synth (focus & fanfare)
@@ -169,7 +213,6 @@ src/
 │   ├── tasks/               # Bounty form and checklist items
 │   ├── workouts/            # Routine builder, live workout session & PR history
 │   ├── finance/             # Ledger transactions & budget ceiling modals
-│   ├── goals/               # Milestone cards & step editor
 │   ├── layout/              # TopBar navigation, Dock & BackupReminderBanner
 │   └── ui/                  # 16-Bit Modals & dialog overlays
 ├── pages/
@@ -179,7 +222,6 @@ src/
 │   ├── Water.jsx            # The Well of Life hydration dashboard
 │   ├── Workouts.jsx         # Training Grounds & active workout logger
 │   ├── Finances.jsx         # Merchant's Ledger & coin analytics
-│   ├── Goals.jsx            # Realm Milestones & targets
 │   ├── Review.jsx           # Realm Chronicle weekly/monthly audits
 │   └── Settings.jsx         # Guildmaster Identity, Backups & Cloud Sync
 supabase/

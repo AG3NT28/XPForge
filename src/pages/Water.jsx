@@ -128,6 +128,7 @@ export default function Water() {
           <form onSubmit={submitCustom} className="flex gap-2 mt-2.5">
             <input
               type="number"
+              inputMode="numeric"
               min="1"
               value={customAmount}
               onChange={(e) => setCustomAmount(e.target.value)}
@@ -252,6 +253,7 @@ export default function Water() {
             </label>
             <input
               type="number"
+              inputMode="numeric"
               min="100"
               step="50"
               required

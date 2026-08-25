@@ -61,11 +61,12 @@ export default function BudgetModal({ onDone }) {
           </span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="10"
             value={monthlyBudget}
             onChange={(e) => setMonthlyBudget(e.target.value)}
-            className="w-full bg-bone border-2 border-ink shadow-retro-sm pl-8 pr-3 py-2 font-pixel text-lg font-bold text-ink outline-none"
+            className="w-full bg-bone border-2 border-ink shadow-retro-sm pl-8 pr-3 py-2 font-mono text-lg font-bold text-ink outline-none"
           />
         </div>
       </div>
@@ -94,6 +95,7 @@ export default function BudgetModal({ onDone }) {
                   <span className="font-hud text-xs text-ink">{currency}</span>
                   <input
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     step="10"
                     value={val === 0 ? "" : val}

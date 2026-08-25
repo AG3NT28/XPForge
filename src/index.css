@@ -28,21 +28,39 @@
   box-sizing: border-box;
 }
 
-/* Custom 16-Bit Sword Cursor */
-html, body, #root, * {
-  cursor: url("/images/Sword.png") 0 0, url("/Sword.png") 0 0, auto;
+/* Mobile Touch & Ergonomics Optimizations */
+button, a, input, select, textarea {
+  touch-action: manipulation;
 }
 
-button, a, input[type="button"], input[type="submit"], [role="button"], .cursor-pointer, select, label[for] {
-  cursor: url("/images/Sword.png") 0 0, url("/Sword.png") 0 0, pointer;
+input, select, textarea {
+  font-size: 16px; /* Prevents auto-zoom on iOS Safari */
 }
 
-input[type="text"], input[type="number"], textarea {
-  cursor: text;
+@media (min-width: 640px) {
+  input, select, textarea {
+    font-size: 0.875rem; /* 14px on sm+ desktop screens */
+  }
+}
+
+/* Custom 16-Bit Sword Cursor for Pointer Devices */
+@media (hover: hover) and (pointer: fine) {
+  html, body, #root, * {
+    cursor: url("/images/Sword.png") 0 0, url("/Sword.png") 0 0, auto;
+  }
+
+  button, a, input[type="button"], input[type="submit"], [role="button"], .cursor-pointer, select, label[for] {
+    cursor: url("/images/Sword.png") 0 0, url("/Sword.png") 0 0, pointer;
+  }
+
+  input[type="text"], input[type="number"], input[type="date"], input[type="email"], textarea {
+    cursor: text;
+  }
 }
 
 html, body, #root {
   min-height: 100%;
+  min-height: -webkit-fill-available;
 }
 
 body {
@@ -56,11 +74,21 @@ body {
   font-family: var(--font-body);
   image-rendering: pixelated;
   overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
   background-color: #161310;
   color: #FFFAEF;
+}
+
+/* Hide scrollbar for clean mobile horizontal sliders */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* 16-Bit Pixel Loading Bar */

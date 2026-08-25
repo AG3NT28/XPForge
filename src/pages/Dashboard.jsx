@@ -1,10 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import TopBar from "../components/layout/TopBar";
 import QuestCard from "../components/pixel/QuestCard";
-import DailyQuestChecklist from "../components/pixel/DailyQuestChecklist";
-import Modal from "../components/ui/Modal";
-import TaskForm from "../components/tasks/TaskForm";
+import VictoryCelebrationModal from "../components/ui/VictoryCelebrationModal";
 import { useAppState, useAppDispatch, useLevel } from "../context/AppContext";
 import { isToday, formatDateLong, todayISO } from "../lib/dateUtils";
 import { todaysTotal } from "../lib/water";
@@ -15,27 +13,35 @@ import {
   Coins,
   Flame,
   ChevronRight,
-  Plus,
   Scroll,
-  Sparkles,
-  Target,
   Check,
   Settings as SettingsIcon,
 } from "lucide-react";
-import { calculateGoalProgress } from "../lib/goals";
 import BackupReminderBanner from "../components/layout/BackupReminderBanner";
 
 export default function Dashboard() {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const { level, xpIntoLevel, xpForNext } = useLevel();
-  const [formOpen, setFormOpen] = useState(false);
-  const [editingTask, setEditingTask] = useState(null);
+  const [levelUpModal, setLevelUpModal] = useState(null);
 
-  // Goals calculations
-  const activeGoals = (state.goals || []).filter((g) => !g.completed && calculateGoalProgress(g) < 100);
-  const featuredGoal = activeGoals[0] || (state.goals || [])[0] || null;
-  const featuredGoalPct = featuredGoal ? calculateGoalProgress(featuredGoal) : 0;
+  // Trigger level up popup in HQ whenever the user reaches a new level
+  useEffect(() => {
+    const lastSeen = state.settings?.lastSeenLevel || 1;
+    if (level > lastSeen) {
+      setLevelUpModal(level);
+    }
+  }, [level, state.settings?.lastSeenLevel]);
+
+  const handleAcknowledgeLevelUp = () => {
+    if (levelUpModal) {
+      dispatch({
+        type: "EDIT_SETTINGS",
+        payload: { lastSeenLevel: levelUpModal },
+      });
+      setLevelUpModal(null);
+    }
+  };
 
   // Tasks calculations
   const todaysTasks = useMemo(
@@ -43,6 +49,7 @@ export default function Dashboard() {
     [state.tasks]
   );
   const completedToday = todaysTasks.filter((t) => t.status === "completed").length;
+  const taskPct = todaysTasks.length > 0 ? Math.min(100, Math.round((completedToday / todaysTasks.length) * 100)) : 0;
 
   // Water calculations
   const waterTarget = state.water?.target || 3000;
@@ -82,11 +89,6 @@ export default function Dashboard() {
     e.preventDefault();
     e.stopPropagation();
     dispatch({ type: "ADD_WATER_ENTRY", payload: { amountMl: ml } });
-  };
-
-  const openEdit = (task) => {
-    setEditingTask(task);
-    setFormOpen(true);
   };
 
   const xpProgressPct = Math.min(100, Math.round((xpIntoLevel / xpForNext) * 100));
@@ -251,44 +253,33 @@ export default function Dashboard() {
             </div>
           </Link>
 
-          {/* Station 4: Realm Milestones & Goals */}
+          {/* Station 4: Daily Quest Bounties */}
           <Link
-            to="/goals"
+            to="/tasks"
             className="ow-quest-card--flat p-3.5 flex flex-col justify-between block group hover:shadow-retro-md transition-all bg-bone"
           >
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-hud text-sm tracking-wider text-sky-cobalt uppercase font-bold flex items-center gap-1">
-                  <Target size={14} className="text-sky-cobalt" />
-                  REALM GOALS
+                  <Scroll size={14} className="text-sky-cobalt" />
+                  DAILY BOUNTIES
                 </span>
                 <ChevronRight size={14} className="text-ink-muted group-hover:text-ink" />
               </div>
               <div className="font-mono tracking-tight text-lg font-bold text-ink tabular-nums">
-                {featuredGoal ? (
-                  <>
-                    {featuredGoalPct}% <span className="text-xs font-hud text-ink-muted font-normal">[{featuredGoal.currentAmount}/{featuredGoal.targetAmount} {featuredGoal.unit}]</span>
-                  </>
-                ) : (
-                  <span>0 TARGETS</span>
-                )}
+                {completedToday} <span className="text-xs font-hud text-ink-muted font-normal">/ {todaysTasks.length} DONE</span>
               </div>
               <div className="w-full h-2.5 bg-parchment-dark border border-ink p-0.2 mt-1">
                 <div
                   className="h-full bg-sky-cobalt transition-all"
-                  style={{ width: `${featuredGoalPct}%` }}
+                  style={{ width: `${taskPct}%` }}
                 />
               </div>
-              {featuredGoal && (
-                <div className="font-pixel text-xs text-ink-muted truncate mt-1">
-                  {featuredGoal.title}
-                </div>
-              )}
             </div>
 
             <div className="mt-3 pt-2 border-t border-border-tan">
               <span className="block text-center py-1 bg-sky-cobalt text-bone border border-ink shadow-retro-sm font-hud text-xs font-bold uppercase">
-                {activeGoals.length > 0 ? `${activeGoals.length} ACTIVE GOALS →` : "FORGE GOAL →"}
+                {todaysTasks.length === 0 ? "POST BOUNTY →" : completedToday === todaysTasks.length ? "ALL FULFILLED ✓" : "VIEW BOUNTIES →"}
               </span>
             </div>
           </Link>
@@ -346,53 +337,23 @@ export default function Dashboard() {
             </span>
           </div>
         </Link>
-
-
-
-        {/* Bounty Board: Today's Daily Quests */}
-        <div className="pt-2">
-          <div className="flex items-center justify-between mb-2 px-1">
-            <span className="font-hud text-base text-ink-muted uppercase">
-              STATUS: {completedToday}/{todaysTasks.length} FULFILLED
-            </span>
-
-            <button
-              onClick={() => {
-                setEditingTask(null);
-                setFormOpen(true);
-              }}
-              className="ow-retro-btn px-2.5 py-1 text-xs text-ink font-bold flex items-center gap-1"
-            >
-              <Plus size={14} strokeWidth={3} />
-              NEW BOUNTY
-            </button>
-          </div>
-
-          <DailyQuestChecklist
-            tasks={todaysTasks}
-            legend="DAILY QUEST BOUNTIES"
-            onEdit={openEdit}
-          />
-        </div>
       </div>
 
-      {/* Task Form Modal */}
-      <Modal
-        open={formOpen}
-        onClose={() => {
-          setFormOpen(false);
-          setEditingTask(null);
-        }}
-        title={editingTask ? "EDIT BOUNTY SCROLL" : "POST NEW BOUNTY"}
-      >
-        <TaskForm
-          task={editingTask}
-          onDone={() => {
-            setFormOpen(false);
-            setEditingTask(null);
-          }}
-        />
-      </Modal>
+      {/* HQ Level Up Ascension Pop-Up */}
+      <VictoryCelebrationModal
+        celebration={
+          levelUpModal
+            ? {
+                type: "levelup",
+                title: "GUILDMASTER ASCENSION!",
+                subtitle: `Attained Rank Level ${levelUpModal}`,
+                xp: xpIntoLevel,
+                message: `Congratulations Adventurer! You have reached Level ${levelUpModal}. Your discipline, stamina, and renown have grown across the entire realm.`,
+              }
+            : null
+        }
+        onClose={handleAcknowledgeLevelUp}
+      />
     </div>
   );
 }

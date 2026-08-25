@@ -1,7 +1,17 @@
 import { useState } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus, X, Calendar } from "lucide-react";
 import { useAppDispatch } from "../../context/AppContext";
 import PixelButton from "../pixel/PixelButton";
+
+export const DAYS_OF_WEEK = [
+  { full: "Monday", short: "MON" },
+  { full: "Tuesday", short: "TUE" },
+  { full: "Wednesday", short: "WED" },
+  { full: "Thursday", short: "THU" },
+  { full: "Friday", short: "FRI" },
+  { full: "Saturday", short: "SAT" },
+  { full: "Sunday", short: "SUN" },
+];
 
 const blankExercise = () => ({
   id: crypto.randomUUID(),
@@ -16,7 +26,14 @@ const blankExercise = () => ({
 export default function PlanForm({ plan, onDone }) {
   const dispatch = useAppDispatch();
   const [name, setName] = useState(plan?.name || "");
+  const [days, setDays] = useState(plan?.days || (plan?.day ? [plan.day] : []));
   const [exercises, setExercises] = useState(plan?.exercises?.length ? plan.exercises : [blankExercise()]);
+
+  const toggleDay = (dayFull) => {
+    setDays((prev) =>
+      prev.includes(dayFull) ? prev.filter((d) => d !== dayFull) : [...prev, dayFull]
+    );
+  };
 
   const updateExercise = (id, changes) =>
     setExercises((list) => list.map((ex) => (ex.id === id ? { ...ex, ...changes } : ex)));
@@ -30,7 +47,14 @@ export default function PlanForm({ plan, onDone }) {
 
     dispatch({
       type: "SAVE_PLAN",
-      payload: { plan: { id: plan?.id || crypto.randomUUID(), name: name.trim(), exercises: cleaned } },
+      payload: {
+        plan: {
+          id: plan?.id || crypto.randomUUID(),
+          name: name.trim(),
+          days,
+          exercises: cleaned,
+        },
+      },
     });
     onDone();
   };
@@ -48,6 +72,34 @@ export default function PlanForm({ plan, onDone }) {
           placeholder="e.g. Upper Citadel Strength"
           className="w-full bg-bone border-2 border-ink shadow-retro-sm px-3 py-2 text-sm text-ink placeholder:text-ink-muted outline-none font-body"
         />
+      </div>
+
+      {/* Target Days of the Week Selection */}
+      <div>
+        <label className="font-hud text-xs tracking-wider text-ink-muted uppercase block mb-1.5 flex items-center gap-1">
+          <Calendar size={13} />
+          <span>SCHEDULE TRAINING DAYS (OPTIONAL)</span>
+        </label>
+        <div className="grid grid-cols-7 gap-1">
+          {DAYS_OF_WEEK.map((d) => {
+            const isSelected = days.includes(d.full);
+            return (
+              <button
+                type="button"
+                key={d.full}
+                onClick={() => toggleDay(d.full)}
+                className={`py-1.5 text-center font-hud text-[11px] font-bold uppercase border-2 transition-all active:scale-95 ${
+                  isSelected
+                    ? "bg-pine-moss text-bone border-ink shadow-retro-sm"
+                    : "bg-bone text-ink border-ink/30 hover:border-ink hover:bg-parchment-light"
+                }`}
+                title={d.full}
+              >
+                {d.short}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="space-y-3">
@@ -111,6 +163,7 @@ function NumberField({ label, value, onChange }) {
       <label className="font-hud text-xs text-ink-muted uppercase block mb-0.5">{label}</label>
       <input
         type="number"
+        inputMode="decimal"
         min="0"
         value={value}
         onChange={(e) => onChange(Math.max(0, parseFloat(e.target.value) || 0))}

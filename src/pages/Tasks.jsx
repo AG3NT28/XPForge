@@ -59,14 +59,14 @@ export default function Tasks() {
 
       <div className="max-w-md mx-auto px-5 space-y-4 mt-4">
         {/* Scope Pill Switcher */}
-        <div className="flex bg-parchment-dark border-2 border-ink p-1 gap-1 shadow-retro-sm">
+        <div className="flex bg-parchment-dark border-2 border-ink p-1 gap-1 shadow-retro-sm overflow-x-auto no-scrollbar touch-pan-x">
           {SCOPES.map((s) => {
             const isSelected = scope === s;
             return (
               <button
                 key={s}
                 onClick={() => setScope(s)}
-                className={`flex-1 py-1 font-hud text-base uppercase border transition-all ${
+                className={`flex-1 min-w-[54px] py-1 font-hud text-sm sm:text-base uppercase border transition-all active:scale-95 ${
                   isSelected
                     ? "bg-ink text-bone border-ink font-bold shadow-retro-sm"
                     : "bg-bone text-ink border-transparent hover:border-ink"

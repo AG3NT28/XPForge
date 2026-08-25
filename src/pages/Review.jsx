@@ -33,27 +33,27 @@ export default function Review() {
       <TopBar
         title="Realm Chronicle"
         subtitle={
-          <div className="flex items-center gap-1.5 mt-0.5 font-hud">
+          <div className="flex items-center gap-2 mt-0.5 font-hud">
             <button
               onClick={prevPeriod}
-              className="p-0.5 hover:bg-parchment-dark border border-ink text-ink leading-none"
+              className="p-1.5 hover:bg-parchment-dark border border-ink text-ink leading-none active:scale-90 transition-transform"
               aria-label="Previous period"
             >
-              <ChevronLeft size={13} />
+              <ChevronLeft size={14} />
             </button>
             <span className="font-hud text-sm font-bold text-ink uppercase">
               {summary.periodLabel}
             </span>
             <button
               onClick={nextPeriod}
-              className="p-0.5 hover:bg-parchment-dark border border-ink text-ink leading-none"
+              className="p-1.5 hover:bg-parchment-dark border border-ink text-ink leading-none active:scale-90 transition-transform"
               aria-label="Next period"
             >
-              <ChevronRight size={13} />
+              <ChevronRight size={14} />
             </button>
             <button
               onClick={resetCurrent}
-              className="text-xs bg-ink text-bone px-1 py-0.2 border border-ink leading-none ml-1 uppercase"
+              className="text-xs bg-ink text-bone px-1.5 py-0.5 border border-ink leading-none ml-1 uppercase font-bold active:scale-95 transition-transform"
             >
               CURRENT
             </button>
@@ -182,13 +182,13 @@ export default function Review() {
             <div>
               <span className="font-hud text-[11px] text-ink-muted block uppercase">TOTAL INFLOW</span>
               <span className="font-mono tracking-tight text-sm font-bold text-pine-moss tabular-nums">
-                +{formatCurrencyCompact(summary.totalIncome, "₹")}
+                +{formatCurrencyCompact(summary.totalIncome, summary.currency || "₹")}
               </span>
             </div>
             <div>
               <span className="font-hud text-[11px] text-ink-muted block uppercase">TOTAL OUTFLOW</span>
               <span className="font-mono tracking-tight text-sm font-bold text-sunset tabular-nums">
-                -{formatCurrencyCompact(summary.totalExpense, "₹")}
+                -{formatCurrencyCompact(summary.totalExpense, summary.currency || "₹")}
               </span>
             </div>
             <div>
@@ -196,7 +196,7 @@ export default function Review() {
               <span className={`font-mono tracking-tight text-sm font-bold tabular-nums ${
                 summary.netBalance >= 0 ? "text-pine-moss" : "text-sunset"
               }`}>
-                {summary.netBalance >= 0 ? "+" : ""}{formatCurrencyCompact(summary.netBalance, "₹")}
+                {summary.netBalance >= 0 ? "+" : ""}{formatCurrencyCompact(summary.netBalance, summary.currency || "₹")}
               </span>
             </div>
           </div>
