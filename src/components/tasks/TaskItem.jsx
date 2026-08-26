@@ -4,6 +4,8 @@ import { Check, ChevronDown, ChevronUp, Pencil, Trash2, Calendar, Tag, Flame } f
 import { priorityMeta } from "../../lib/priority";
 import { formatDue, isOverdue } from "../../lib/dateUtils";
 import { useAppDispatch } from "../../context/AppContext";
+import { vibrateLight, vibrateMedium, vibrateSuccess } from "../../lib/haptics";
+import { playQuestCompleteChime, playBlip } from "../../lib/audio";
 
 export default function TaskItem({ task, onEdit }) {
   const navigate = useNavigate();
@@ -14,6 +16,17 @@ export default function TaskItem({ task, onEdit }) {
   const completed = task.status === "completed";
   const doneSubtasks = (task.subtasks || []).filter((s) => s.done).length;
   const totalSubtasks = (task.subtasks || []).length;
+
+  const handleToggleTask = () => {
+    if (!completed) {
+      vibrateSuccess();
+      playQuestCompleteChime();
+    } else {
+      vibrateLight();
+      playBlip();
+    }
+    dispatch({ type: "TOGGLE_COMPLETE", payload: { id: task.id } });
+  };
 
   const getPriorityBadgeClass = () => {
     if (task.priority === "critical") return "bg-sunset text-bone border-ink";
@@ -31,7 +44,7 @@ export default function TaskItem({ task, onEdit }) {
       <div className="flex items-start gap-3">
         {/* Retro Chunky Checkbox */}
         <button
-          onClick={() => dispatch({ type: "TOGGLE_COMPLETE", payload: { id: task.id } })}
+          onClick={handleToggleTask}
           aria-label={completed ? "Mark as uncompleted" : "Mark as completed"}
           className={`mt-0.5 w-6 h-6 border-2 border-ink flex items-center justify-center shrink-0 transition-transform ${
             completed
@@ -106,6 +119,7 @@ export default function TaskItem({ task, onEdit }) {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
+                      vibrateMedium();
                       dispatch({
                         type: "TOGGLE_SUBTASK",
                         payload: { taskId: task.id, subtaskId: s.id },

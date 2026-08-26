@@ -11,6 +11,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { playVictoryChime } from "../../lib/audio";
+import { vibrateSuccess } from "../../lib/haptics";
 
 const TYPE_CONFIGS = {
   quest: {
@@ -66,6 +67,7 @@ const TYPE_CONFIGS = {
 export default function VictoryCelebrationModal({ celebration, onClose }) {
   useEffect(() => {
     if (celebration) {
+      vibrateSuccess();
       playVictoryChime();
     }
   }, [celebration]);

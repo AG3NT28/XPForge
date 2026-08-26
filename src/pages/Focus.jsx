@@ -17,6 +17,7 @@ import PixelButton from "../components/pixel/PixelButton";
 import Modal from "../components/ui/Modal";
 import { useAppState, useAppDispatch } from "../context/AppContext";
 import { playVictoryChime, playBlip, campfireAmbience } from "../lib/audio";
+import { vibrateLight, vibrateMedium, vibrateSuccess } from "../lib/haptics";
 import {
   showFocusModeNotification,
   clearFocusModeNotification,
@@ -80,6 +81,7 @@ export default function Focus() {
   const handleSessionComplete = useCallback(() => {
     setIsActive(false);
     clearFocusModeNotification();
+    vibrateSuccess();
     playVictoryChime();
 
     const task = activeTasks.find((t) => t.id === selectedTaskId);
@@ -165,6 +167,7 @@ export default function Focus() {
 
   const handleSelectPreset = (preset) => {
     if (isActive) return;
+    vibrateLight();
     playBlip();
     setSelectedMinutes(preset.minutes);
     setMode(preset.type);
@@ -173,6 +176,7 @@ export default function Focus() {
   };
 
   const handleToggleTimer = () => {
+    vibrateMedium();
     playBlip();
     if (!isActive) {
       if (secondsRemaining === totalSeconds) {
@@ -185,6 +189,7 @@ export default function Focus() {
   };
 
   const handleReset = () => {
+    vibrateLight();
     playBlip();
     setIsActive(false);
     clearFocusModeNotification();

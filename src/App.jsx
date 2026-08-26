@@ -12,6 +12,8 @@ import Focus from "./pages/Focus";
 import Review from "./pages/Review";
 import Settings from "./pages/Settings";
 import { checkAmbientReminders } from "./lib/notifications";
+import { configureAudio } from "./lib/audio";
+import { setHapticsEnabled } from "./lib/haptics";
 
 function AppContent() {
   const state = useAppState();
@@ -37,6 +39,14 @@ function AppContent() {
   useEffect(() => {
     checkAmbientReminders(state);
   }, [state]);
+
+  useEffect(() => {
+    configureAudio({
+      soundEnabled: state.settings?.soundEnabled ?? true,
+      volume: state.settings?.volume ?? 80,
+    });
+    setHapticsEnabled(state.settings?.hapticsEnabled ?? true);
+  }, [state.settings?.soundEnabled, state.settings?.volume, state.settings?.hapticsEnabled]);
 
   return (
     <div className="max-w-md mx-auto min-h-full">

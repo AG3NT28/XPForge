@@ -9,11 +9,16 @@ import {
   Download,
   AlertTriangle,
   RotateCcw,
+  Volume2,
+  Smartphone,
+  Sparkles,
 } from "lucide-react";
 import TopBar from "../components/layout/TopBar";
 import Modal from "../components/ui/Modal";
 import PixelButton from "../components/pixel/PixelButton";
 import { useAppState, useAppDispatch } from "../context/AppContext";
+import { playBlip, playVictoryChime } from "../lib/audio";
+import { vibrateSuccess } from "../lib/haptics";
 import {
   getNotificationPermission,
   requestNotificationPermission,
@@ -405,6 +410,107 @@ export default function Settings() {
               ✓ REALM COURIER TRANSMISSIONS ACTIVE
             </div>
           )}
+        </div>
+
+        {/* Section: Audio & Tactile Vibration Feedback */}
+        <div className="ow-quest-card--flat p-4 bg-bone space-y-3">
+          <div className="flex items-center justify-between border-b border-border-tan pb-1.5">
+            <span className="font-hud text-sm font-bold text-ink uppercase tracking-wider flex items-center gap-2">
+              <Volume2 size={16} className="text-gold-sand" />
+              <span>AUDIO & TACTILE FEEDBACK</span>
+            </span>
+            <span className="px-1.5 py-0.2 border text-[10px] uppercase font-bold bg-gold-sand/20 text-ink border-ink">
+              IMMERSION
+            </span>
+          </div>
+
+          <div className="space-y-3 font-body text-xs text-ink">
+            {/* Sound FX Toggle */}
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="font-hud text-xs font-bold uppercase">SOUND FX & FANFARES</div>
+                <div className="text-ink-muted text-[11px]">Chimes on quest completions, focus milestones & level ups</div>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={state.settings?.soundEnabled ?? true}
+                  onChange={(e) => {
+                    const enabled = e.target.checked;
+                    dispatch({
+                      type: "EDIT_SETTINGS",
+                      payload: { soundEnabled: enabled },
+                    });
+                    if (enabled) playBlip();
+                  }}
+                  className="sr-only peer"
+                />
+                <div className="w-9 h-5 bg-parchment-dark peer-focus:outline-none border-2 border-ink peer peer-checked:after:translate-x-full peer-checked:after:border-ink after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-bone after:border-2 after:border-ink after:h-4 after:w-4 after:transition-all peer-checked:bg-pine-moss"></div>
+              </label>
+            </div>
+
+            {/* Volume Slider */}
+            {(state.settings?.soundEnabled ?? true) && (
+              <div className="p-2.5 bg-parchment-light border border-ink space-y-2">
+                <div className="flex items-center justify-between font-hud text-xs">
+                  <span className="text-ink-muted uppercase">MASTER VOLUME:</span>
+                  <span className="font-mono font-bold text-ink">{state.settings?.volume ?? 80}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value={state.settings?.volume ?? 80}
+                  onChange={(e) => {
+                    const vol = Number(e.target.value);
+                    dispatch({
+                      type: "EDIT_SETTINGS",
+                      payload: { volume: vol },
+                    });
+                  }}
+                  className="w-full accent-ink cursor-pointer"
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => playVictoryChime()}
+                    className="px-2 py-0.5 bg-bone border border-ink font-hud text-[10px] text-ink uppercase font-bold hover:bg-parchment-dark shadow-retro-sm flex items-center gap-1"
+                  >
+                    <Sparkles size={10} />
+                    <span>TEST FANFARE</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Haptic Touch Toggle */}
+            <div className="flex items-center justify-between pt-1 border-t border-border-tan">
+              <div>
+                <div className="font-hud text-xs font-bold uppercase flex items-center gap-1">
+                  <Smartphone size={13} />
+                  <span>HAPTIC VIBRATION FEEDBACK</span>
+                </div>
+                <div className="text-ink-muted text-[11px]">Tactile vibration pulses on mobile touches and achievements</div>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={state.settings?.hapticsEnabled ?? true}
+                  onChange={(e) => {
+                    const enabled = e.target.checked;
+                    dispatch({
+                      type: "EDIT_SETTINGS",
+                      payload: { hapticsEnabled: enabled },
+                    });
+                    if (enabled) vibrateSuccess();
+                  }}
+                  className="sr-only peer"
+                />
+                <div className="w-9 h-5 bg-parchment-dark peer-focus:outline-none border-2 border-ink peer peer-checked:after:translate-x-full peer-checked:after:border-ink after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-bone after:border-2 after:border-ink after:h-4 after:w-4 after:transition-all peer-checked:bg-pine-moss"></div>
+              </label>
+            </div>
+          </div>
         </div>
 
         {/* Section 3: Supabase Multi-Device Cloud Sync (Part 4) */}

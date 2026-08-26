@@ -7,6 +7,8 @@ import { useAppState, useAppDispatch } from "../context/AppContext";
 import { todaysEntries, todaysTotal, last7Days } from "../lib/water";
 import { Trash2, Settings2 } from "lucide-react";
 import { format, parseISO } from "date-fns";
+import { vibrateMedium } from "../lib/haptics";
+import { playBlip } from "../lib/audio";
 
 const QUICK_CONTAINERS = [
   { amount: 250, label: "POTION VIAL", icon: "🧪" },
@@ -31,7 +33,11 @@ export default function Water() {
   const streak = state.streaks?.waterGoal || { current: 0, best: 0 };
   const maxWeek = Math.max(target, ...week.map((d) => d.total), 1);
 
-  const addAmount = (ml) => dispatch({ type: "ADD_WATER_ENTRY", payload: { amountMl: ml } });
+  const addAmount = (ml) => {
+    vibrateMedium();
+    playBlip();
+    dispatch({ type: "ADD_WATER_ENTRY", payload: { amountMl: ml } });
+  };
 
   const submitCustom = (e) => {
     e.preventDefault();

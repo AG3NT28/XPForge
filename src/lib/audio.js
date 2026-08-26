@@ -1,6 +1,13 @@
-// Zero-dependency 8-Bit Web Audio API Sound Synthesizer
+// Zero-dependency Retro Web Audio API Sound Synthesizer
 
 let audioCtx = null;
+let globalSoundEnabled = true;
+let globalVolume = 0.8; // 0.0 to 1.0
+
+export function configureAudio({ soundEnabled, volume } = {}) {
+  if (soundEnabled !== undefined) globalSoundEnabled = Boolean(soundEnabled);
+  if (volume !== undefined) globalVolume = Math.max(0, Math.min(1, Number(volume) / 100));
+}
 
 function getAudioContext() {
   if (!audioCtx && typeof window !== "undefined") {
@@ -15,8 +22,9 @@ function getAudioContext() {
   return audioCtx;
 }
 
-/** Play classic 8-bit RPG fanfare upon completing a focus session */
+/** Play classic RPG victory fanfare upon completing a focus sprint or level up */
 export function playVictoryChime() {
+  if (!globalSoundEnabled || globalVolume <= 0) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
@@ -33,10 +41,11 @@ export function playVictoryChime() {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
-      osc.type = "triangle"; // 16-bit warmth
+      osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
 
-      gain.gain.setValueAtTime(0.15, ctx.currentTime + delay);
+      const targetGain = 0.18 * globalVolume;
+      gain.gain.setValueAtTime(targetGain, ctx.currentTime + delay);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
 
       osc.connect(gain);
@@ -50,8 +59,44 @@ export function playVictoryChime() {
   }
 }
 
-/** Play short 8-bit blip click */
+/** Play cheerful ascending arpeggio when fulfilling a quest bounty */
+export function playQuestCompleteChime() {
+  if (!globalSoundEnabled || globalVolume <= 0) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const notes = [
+      { freq: 440.00, duration: 0.08, delay: 0 },    // A4
+      { freq: 554.37, duration: 0.08, delay: 0.07 }, // C#5
+      { freq: 659.25, duration: 0.18, delay: 0.14 }, // E5
+    ];
+
+    notes.forEach(({ freq, duration, delay }) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+      const targetGain = 0.16 * globalVolume;
+      gain.gain.setValueAtTime(targetGain, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration);
+    });
+  } catch (err) {
+    console.debug("Audio play failed:", err);
+  }
+}
+
+/** Play short blip click */
 export function playBlip() {
+  if (!globalSoundEnabled || globalVolume <= 0) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
@@ -63,7 +108,8 @@ export function playBlip() {
     osc.frequency.setValueAtTime(440, ctx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.05);
 
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    const targetGain = 0.08 * globalVolume;
+    gain.gain.setValueAtTime(targetGain, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
 
     osc.connect(gain);
@@ -85,6 +131,7 @@ class CampfireAmbience {
   }
 
   start() {
+    if (!globalSoundEnabled || globalVolume <= 0) return;
     if (this.isPlaying) return;
     try {
       const ctx = getAudioContext();
@@ -113,7 +160,8 @@ class CampfireAmbience {
       filter.frequency.value = 400;
 
       this.gainNode = ctx.createGain();
-      this.gainNode.gain.setValueAtTime(0.12, ctx.currentTime);
+      const targetGain = 0.12 * globalVolume;
+      this.gainNode.gain.setValueAtTime(targetGain, ctx.currentTime);
 
       this.noiseNode.connect(filter);
       filter.connect(this.gainNode);

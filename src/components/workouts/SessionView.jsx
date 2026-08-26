@@ -3,6 +3,8 @@ import { Check, Plus, X, Calendar, ChevronDown, ChevronUp } from "lucide-react";
 import { formatDuration, getTodayDayName, DAYS_OF_WEEK } from "../../lib/workouts";
 import { useAppState } from "../../context/AppContext";
 import PixelButton from "../pixel/PixelButton";
+import { vibrateLight, vibrateMedium, vibrateSuccess } from "../../lib/haptics";
+import { playBlip, playVictoryChime } from "../../lib/audio";
 
 function exercisesFromPlan(plan) {
   if (!plan) return [];
@@ -113,11 +115,18 @@ export default function SessionView({ plan, initialSession, onUpdateSession, onF
 
   const toggleSetDone = (ex, set) => {
     const willBeDone = !set.done;
+    if (willBeDone) {
+      vibrateMedium();
+      playBlip();
+      setRestRemaining(ex.restSeconds || 90);
+    } else {
+      vibrateLight();
+    }
     updateSet(ex.id, set.id, { done: willBeDone });
-    if (willBeDone) setRestRemaining(ex.restSeconds || 90);
   };
 
   const addSet = (exId) => {
+    vibrateLight();
     setExercises((list) =>
       list.map((ex) => {
         if (ex.id !== exId) return ex;
@@ -132,6 +141,7 @@ export default function SessionView({ plan, initialSession, onUpdateSession, onF
 
   const addExercise = () => {
     if (!newExerciseName.trim()) return;
+    vibrateLight();
     setExercises((list) => [
       ...list,
       {
@@ -145,6 +155,8 @@ export default function SessionView({ plan, initialSession, onUpdateSession, onF
   };
 
   const finish = () => {
+    vibrateSuccess();
+    playVictoryChime();
     const finishedAt = new Date().toISOString();
     const durationSec = Math.round((new Date(finishedAt) - new Date(startedAt.current)) / 1000);
     onFinish({
